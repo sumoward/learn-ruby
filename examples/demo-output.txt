@@ -1,0 +1,30 @@
+#    Title                                        Author                   Price  Pages   Score
+------------------------------------------------------------------------------------------------
+1    Middlemarch                                  George Eliot             €4.50    880   260.9
+     €4.50 · 880 pages (196 pages/€) · 65% off RRP €12.99
+     https://example.invalid/middlemarch
+2    The Iliad                                    Homer                    €5.00    704   195.3
+     €5.00 · 704 pages (141 pages/€) · 55% off RRP €10.99
+     https://example.invalid/iliad
+3    Crime and Punishment                         Fyodor Dostoevsky        €4.99    671   192.9
+     €4.99 · 671 pages (134 pages/€) · 58% off RRP €11.99
+     https://example.invalid/crime
+4    Meditations                                  Marcus Aurelius          €2.50    254   184.9
+     €2.50 · 254 pages (102 pages/€) · 83% off RRP €14.99
+     https://example.invalid/meditations
+5    The Aeneid                                   Virgil                   €3.99    432   168.3
+     €3.99 · 432 pages (108 pages/€) · 60% off RRP €9.99 · Latin text
+     https://example.invalid/aeneid
+6    The Odyssey                                  Homer                    €4.25    541   127.3
+     €4.25 · 541 pages (127 pages/€)
+     https://example.invalid/odyssey
+------------------------------------------------------------------------------------------------
+6 bargain(s), total €25.23
+
+Rejected (6):
+  - Ulysses: over €5.00 (€6.50)
+  - Selected Poems: matches excluded pattern /\bselected (?:poems|stories|works|essays)\b/i (selection/excerpt/mini edition)
+  - The Great Gatsby (Penguin Little Black Classics): only 64 pages -- not a full-length work
+  - Don Quixote (Abridged): matches excluded pattern /\babridged\b/i (selection/excerpt/mini edition)
+  - Les Misérables: language "fr" is not English/Latin
+  - A Pocket Guide to Stoicism: matches excluded pattern /\bpocket\b/i (selection/excerpt/mini edition)

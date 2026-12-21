@@ -1,27 +1,126 @@
-# Learn Ruby
+# learn-ruby — Book bargain hunter (CLI gem)
 
-I use this repository as my learning and showcase space for Ruby: small programs, notes, and experiments as I work through the language.
+Day 5 of a 63-day series of small sample apps, one per language
+(Day 1 = 2026-12-17 learn-rust, Day 63 = 2027-02-17 egg-timer-wear).
 
-## Status
+Ruby's sample is a **book bargain hunter**: point it at saved book listings
+(CSV, JSON, or a saved HTML page), and it keeps only the true bargains —
+complete, full-length works in English or Latin under a price cap
+(default €5) — then ranks them by value and can export CSV.
 
-Planned. This repository currently contains only standard project scaffolding — no code yet. I will replace this section with build and usage instructions when the first version lands.
+The filtering rules are my standing cheap-book rules, encoded:
 
-## Planned structure
+- **Complete full-length works only** — no Penguin Little Black Classics,
+  no mini/pocket editions, no selections, excerpts, samplers, or abridged
+  editions, and nothing under 80 pages whatever the title claims.
+- **English or Latin only.**
+- **Under the cap** — exactly at the cap counts.
 
-- Small, self-contained example programs
-- Notes on syntax, tooling, and idioms
-- A short write-up of what I learned (see the wiki)
+Ranking is value, not just cheapness: **pages per euro** dominates, with a
+bonus for a real discount off RRP. An 880-page *Middlemarch* at €4.50 beats
+a thin book at €2.99.
+
+## Why this app for Ruby
+
+Text in, judgement out is Ruby's home turf: blocks and `Enumerable` for the
+filter/rank pipeline, regexes for messy money strings (`€4,50`, `EUR 4.50`),
+stdlib `csv`/`json`/`optparse` so the core needs no gems, Nokogiri CSS
+selectors for saved HTML, RSpec for readable specs, and a gemspec so the
+whole thing packages as a real gem with an executable.
+
+## Run it
+
+Requires Ruby ≥ 3.2. CSV/JSON need no gems; HTML listings and the specs
+need Nokogiri/RSpec via Bundler.
+
+```bash
+bundle install
+bundle exec ruby -Ilib exe/book-bargain-hunter --explain examples/listings.csv
+bundle exec ruby -Ilib exe/book-bargain-hunter --max-price 4 --limit 3 \
+  examples/listings.csv examples/listings.json examples/listings.html
+bundle exec ruby -Ilib exe/book-bargain-hunter --csv bargains.csv examples/listings.csv
+bundle exec rspec        # the test suite
+rake demo                # all three example files, with explanations
+```
+
+Without Bundler, CSV/JSON still work with plain Ruby:
+`ruby -Ilib exe/book-bargain-hunter examples/listings.csv`.
+
+Input columns (CSV headers / JSON keys): `title, author, price, pages,
+language, format, url, rrp`. HTML format is documented in
+`lib/book_bargain_hunter/parser.rb` and shown in `examples/listings.html`.
+Rows without a title or a parseable price are skipped, not fatal — saved
+listing dumps always contain junk.
+
+## Terminal demo (real output)
+
+```text
+$ ruby -Ilib exe/book-bargain-hunter --explain examples/listings.csv
+#    Title                                        Author                   Price  Pages   Score
+------------------------------------------------------------------------------------------------
+1    Middlemarch                                  George Eliot             €4.50    880   260.9
+     €4.50 · 880 pages (196 pages/€) · 65% off RRP €12.99
+...
+6 bargain(s), total €25.23
+
+Rejected (6):
+  - Ulysses: over €5.00 (€6.50)
+  - Selected Poems: matches excluded pattern ...
+  - The Great Gatsby (Penguin Little Black Classics): only 64 pages ...
+  - Don Quixote (Abridged): matches excluded pattern ...
+  - Les Misérables: language "fr" is not English/Latin
+  - A Pocket Guide to Stoicism: matches excluded pattern ...
+```
+
+Full captured output: [`examples/demo-output.txt`](examples/demo-output.txt).
+
+## Ruby features on show
+
+- **`Data.define`** value objects (`Listing`, `Result`, `Rejection`) —
+  frozen, value equality, `#with` copy-and-change, no boilerplate.
+- **Blocks + `Enumerable`** everywhere: `partition`, `filter_map`,
+  `sort_by { [-score, price, title] }`, `each_with_index`, `sum`, `tap` —
+  the pipeline reads as the algorithm, with no index variables.
+- **Pattern matching** (`case/in`) for file-format dispatch in the parser.
+- **Safe navigation + guard clauses** (`author&.strip`, early `return`)
+  instead of nested conditionals for messy real-world data.
+- **Keyword arguments** for construction and test factories
+  (`listing(price_eur: 5.01)`), and `**overrides` merging in specs.
+- **Stdlib-first**: `csv`, `json`, `optparse`; **Nokogiri** loaded lazily
+  only for HTML, declared as the gem's one runtime dependency.
+- **RSpec** with table-driven examples generated from a hash of the
+  excluded-edition shapes, `let`, `subject`, and `contain_exactly`.
+- **Gem packaging**: `book_bargain_hunter.gemspec`, `exe/` executable,
+  `Gemfile` delegating to the gemspec, Rake tasks for spec/demo.
+
+## Layout
+
+```text
+lib/book_bargain_hunter.rb          entry point, VERSION, Error
+lib/book_bargain_hunter/listing.rb  Listing value object, discount/value maths
+lib/book_bargain_hunter/hunter.rb   filtering rules + ranking + reasons
+lib/book_bargain_hunter/parser.rb   CSV / JSON / HTML (Nokogiri) parsers
+lib/book_bargain_hunter/cli.rb      OptionParser CLI, table, CSV export
+exe/book-bargain-hunter             executable
+spec/                               RSpec suite
+examples/                           listings.csv / .json / .html + demo output
+wiki/                               wiki page sources (Home, Ideas, ...)
+docs/github-actions-ci.yml          CI workflow (staged; see file header)
+```
 
 ## Documentation
 
 - Wiki: https://github.com/sumoward/learn-ruby/wiki
 - AI lessons learned: https://github.com/sumoward/learn-ruby/wiki/AI-Lessons-Learned
 
-Seed pages for the wiki are kept in [`wiki/`](wiki/) in this repository until they are published to the GitHub wiki.
+Seed pages for the wiki are kept in [`wiki/`](wiki/) in this repository
+until they are published to the GitHub wiki.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Participation is covered by [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). For security issues, see [SECURITY.md](SECURITY.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md). Participation is covered by
+[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). For security issues, see
+[SECURITY.md](SECURITY.md).
 
 ## Licence
 

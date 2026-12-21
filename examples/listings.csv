@@ -1,0 +1,14 @@
+title,author,price,pages,language,format,url,rrp
+Middlemarch,George Eliot,€4.50,880,en,Paperback,https://example.invalid/middlemarch,€12.99
+The Aeneid,Virgil,€3.99,432,la,Paperback (Latin text),https://example.invalid/aeneid,€9.99
+Crime and Punishment,Fyodor Dostoevsky,€4.99,671,en,Paperback,https://example.invalid/crime,€11.99
+Meditations,Marcus Aurelius,€2.50,254,en,Hardback,https://example.invalid/meditations,€14.99
+The Iliad,Homer,€5.00,704,en,Paperback,https://example.invalid/iliad,€10.99
+Ulysses,James Joyce,€6.50,933,en,Paperback,https://example.invalid/ulysses,€16.99
+Selected Poems,W. B. Yeats,€1.99,120,en,Paperback,https://example.invalid/yeats-selected,€7.99
+The Great Gatsby (Penguin Little Black Classics),F. Scott Fitzgerald,€1.00,64,en,Little Black Classic,https://example.invalid/gatsby-lbc,€2.99
+Don Quixote (Abridged),Miguel de Cervantes,€3.50,210,en,Abridged paperback,https://example.invalid/quixote-abridged,€8.99
+Les Misérables,Victor Hugo,€4.00,1232,fr,Paperback,https://example.invalid/miserables-fr,€13.99
+A Pocket Guide to Stoicism,Various,€2.99,96,en,Pocket edition,https://example.invalid/pocket-stoicism,€6.99
+The Odyssey,Homer,€4.25,541,en,Paperback,https://example.invalid/odyssey,
+Broken Row With No Price,Anon,,300,en,Paperback,,
