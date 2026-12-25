@@ -24,7 +24,7 @@ a thin book at €2.99.
 
 Text in, judgement out is Ruby's home turf: blocks and `Enumerable` for the
 filter/rank pipeline, regexes for messy money strings (`€4,50`, `EUR 4.50`),
-stdlib `csv`/`json`/`optparse` so the core needs no gems, Nokogiri CSS
+stdlib `csv`/`json`/`optparse` for text formats and options, Nokogiri CSS
 selectors for saved HTML, RSpec for readable specs, and a gemspec so the
 whole thing packages as a real gem with an executable.
 
@@ -48,7 +48,7 @@ bundle exec rake demo    # all three example files, with explanations
 `--min-pages` sets the minimum for listings with a known page count (default 80).
 `--help` lists available options; `--version` prints the gem version.
 
-Without Bundler, CSV/JSON still work with plain Ruby:
+With the `csv` library available, CSV/JSON also work without Bundler:
 `ruby -Ilib exe/book-bargain-hunter examples/listings.csv`.
 
 Input columns (CSV headers / JSON keys): `title, author, price, pages,
@@ -107,8 +107,9 @@ quick exercises you can run from the repository root.
   instead of nested conditionals for messy real-world data.
 - **Keyword arguments** for construction and test factories
   (`listing(price_eur: 5.01)`), and `**overrides` merging in specs.
-- **Stdlib-first**: `csv`, `json`, `optparse`; **Nokogiri** loaded lazily
-  only for HTML, declared as the gem's one runtime dependency.
+- **Stdlib-first**: `csv`, `json`, `optparse`. Ruby 3.4 moved `csv` out
+  of its default gems, so the gemspec declares it explicitly. Nokogiri is
+  also declared but loaded only for HTML.
 - **RSpec** with table-driven examples generated from a hash of the
   excluded-edition shapes, `let`, `subject`, and `contain_exactly`.
 - **Gem packaging**: `book_bargain_hunter.gemspec`, `exe/` executable,
@@ -117,7 +118,8 @@ quick exercises you can run from the repository root.
 ## Layout
 
 ```text
-lib/book_bargain_hunter.rb          entry point, VERSION, Error
+lib/book_bargain_hunter.rb          entry point and Error
+lib/book_bargain_hunter/version.rb gem version
 lib/book_bargain_hunter/listing.rb  Listing value object, discount/value maths
 lib/book_bargain_hunter/hunter.rb   filtering rules + ranking + reasons
 lib/book_bargain_hunter/parser.rb   CSV / JSON / HTML (Nokogiri) parsers

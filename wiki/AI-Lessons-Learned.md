@@ -77,3 +77,6 @@ hunter on Day 5 (2026-12-21).
 - **Check where CI lives.** A YAML sample under `docs/` never runs. The
   workflow now lives under `.github/workflows/` and runs the suite, demo,
   and gem build on the supported Ruby matrix.
+- **Check what Bundler can load on every supported Ruby.** Ruby 3.4
+  no longer treats `csv` as a default gem. Declare it and load only the
+  version constant when Bundler evaluates the gemspec.

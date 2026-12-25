@@ -6,9 +6,8 @@ require "json"
 module BookBargainHunter
   # Parses saved listings from CSV, JSON, or a saved HTML page.
   #
-  # CSV and JSON come from Ruby's standard library (csv, json) -- no gems
-  # needed. HTML uses Nokogiri, the standard Ruby HTML parser, loaded
-  # lazily so CSV/JSON users never pay for (or need) the native gem.
+  # CSV and JSON use Ruby's standard libraries. HTML uses Nokogiri,
+  # loaded lazily so CSV and JSON users don't need to load the native gem.
   module Parser
     module_function
 
