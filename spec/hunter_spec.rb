@@ -98,6 +98,12 @@ RSpec.describe BookBargainHunter::Listing do
     expect(unknown.pages_per_euro).to eq(0.0)
   end
 
+  it "validates changes when copying a listing" do
+    listing = described_class.new(title: "X", price_eur: 1.0)
+    expect { listing.with(price_eur: -1.0) }
+      .to raise_error(ArgumentError, "price_eur must be a non-negative finite number")
+  end
+
   it "rejects blank titles after stripping" do
     expect { described_class.new(title: " \t ", price_eur: 0) }.to raise_error(ArgumentError, "title cannot be empty")
   end

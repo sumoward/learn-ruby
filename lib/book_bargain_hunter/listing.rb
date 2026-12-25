@@ -46,6 +46,10 @@ module BookBargainHunter
       )
     end
 
+    def with(**kwargs)
+      self.class.new(**deconstruct_keys(nil), **kwargs)
+    end
+
     # Fraction off RRP, 0.0 when unknown. Safe-navigation + a guard clause
     # instead of nested ifs is idiomatic Ruby.
     def discount
