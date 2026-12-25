@@ -8,7 +8,7 @@ return nil if cleaned.start_with?("-")
 ```
 
 ```ruby
-return nil unless cleaned.match?(/\A\d+(?:\.\d+)?\z/)
+return nil unless cleaned.match?(/\A\+?\d+(?:\.\d+)?\z/)
 
 amount = Float(cleaned)
 ```
@@ -17,7 +17,8 @@ amount = Float(cleaned)
 case-insensitively with `/i`. `strip` removes surrounding whitespace;
 `tr(",", ".")` replaces individual characters. With both separators present, the
 rightmost is treated as the decimal marker. `\A` and `\z` anchor the whole string
-so unrelated text can't pass just because it contains a digit. The parser
+so unrelated text can't pass just because it contains a digit; `\+?` allows
+one optional leading plus sign. The parser
 and CSV writer specify UTF-8 so euro symbols and accents don't depend on
 the terminal's default encoding. Removing a currency marker does **not**
 convert that currency to euros.

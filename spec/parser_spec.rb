@@ -42,6 +42,13 @@ RSpec.describe BookBargainHunter::Parser do
     expect(described_class.money("$1,200")).to eq(1200.0)
   end
 
+  it "accepts an explicit plus before the amount" do
+    ["+4.50", "€+4.50", "+€4.50"].each do |value|
+      expect(described_class.money(value)).to eq(4.5)
+    end
+    expect(described_class.money("-4.50")).to be_nil
+  end
+
   it "rejects negative and non-finite amounts" do
     ["-€4.50", "EUR -4,50", -1, Float::NAN, Float::INFINITY].each do |value|
       expect(described_class.money(value)).to be_nil

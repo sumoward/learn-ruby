@@ -119,7 +119,7 @@ module BookBargainHunter
         else
           cleaned = cleaned.tr(",", ".")
         end
-        return nil unless cleaned.match?(/\A\d+(?:\.\d+)?\z/)
+        return nil unless cleaned.match?(/\A\+?\d+(?:\.\d+)?\z/)
 
         amount = Float(cleaned)
       end
