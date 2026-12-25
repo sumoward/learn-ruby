@@ -8,29 +8,34 @@ module BookBargainHunter
   # (opts.on(...) { |v| ... }) is Ruby's blocks-as-callbacks idiom.
   class CLI
     def initialize(argv, out: $stdout, err: $stderr)
-      @argv = argv
+      @argv = argv.dup
       @out = out
       @err = err
-      @options = { max_price: 5.0, limit: nil, csv: nil, explain: false }
+      @options = { max_price: 5.0, min_pages: Hunter::MIN_PAGES, limit: nil, csv: nil, explain: false }
     end
 
     def run
       files = parse_options
-      return 2 if files.nil?
+      return 0 if files == :done
+
+      validate_options
       if files.empty?
         @err.puts "usage: book-bargain-hunter [options] LISTINGS.csv|json|html [...]"
         return 2
       end
 
       listings = files.flat_map { |path| Parser.parse_file(path) }
-      hunter = Hunter.new(max_price_eur: @options[:max_price])
+      hunter = Hunter.new(max_price_eur: @options[:max_price], min_pages: @options[:min_pages])
       results = hunter.hunt(listings, limit: @options[:limit])
 
       print_table(results)
       print_rejections(hunter.rejections(listings)) if @options[:explain]
       export_csv(results, @options[:csv]) if @options[:csv]
       0
-    rescue Error, Errno::ENOENT => e
+    rescue OptionParser::ParseError => e
+      @err.puts "error: #{e.message}"
+      2
+    rescue Error, SystemCallError => e
       @err.puts "error: #{e.message}"
       1
     end
@@ -41,15 +46,25 @@ module BookBargainHunter
       OptionParser.new do |opts|
         opts.banner = "Book bargain hunter -- full-length classics under a price cap"
         opts.on("--max-price EUR", Float, "price cap (default 5.00)") { |v| @options[:max_price] = v }
-        opts.on("--limit N", Integer, "show only the top N") { |v| @options[:limit] = v }
+        opts.on("--min-pages N", OptionParser::DecimalInteger, "minimum pages (default #{Hunter::MIN_PAGES})") do |v|
+          @options[:min_pages] = v
+        end
+        opts.on("--limit N", OptionParser::DecimalInteger, "show only the top N") { |v| @options[:limit] = v }
         opts.on("--csv PATH", "also export ranked bargains to CSV") { |v| @options[:csv] = v }
         opts.on("--explain", "list rejected listings and why") { @options[:explain] = true }
-        opts.on("-h", "--help", "show this help") { @out.puts opts; return nil }
+        opts.on("-h", "--help", "show this help") { @out.puts opts; return :done }
+        opts.on("-v", "--version", "show the version") { @out.puts "book-bargain-hunter #{VERSION}"; return :done }
       end.parse!(@argv)
-      @argv
-    rescue OptionParser::InvalidOption, OptionParser::InvalidArgument => e
-      @err.puts "error: #{e.message}"
-      nil
+    end
+
+    def validate_options
+      unless @options[:max_price].finite? && @options[:max_price] >= 0
+        raise OptionParser::InvalidArgument, "--max-price must be a non-negative finite number"
+      end
+      raise OptionParser::InvalidArgument, "--min-pages must be non-negative" if @options[:min_pages].negative?
+      if @options[:limit] && @options[:limit] < 1
+        raise OptionParser::InvalidArgument, "--limit must be at least 1"
+      end
     end
 
     def print_table(results)
@@ -88,10 +103,14 @@ module BookBargainHunter
           h = result.to_h
           csv << [index + 1, h[:title], h[:author], h[:price_eur], h[:pages], h[:language],
                   h[:format], h[:url], h[:rrp_eur], h[:discount], h[:pages_per_euro],
-                  h[:score], h[:reasons]]
+                  h[:score], h[:reasons]].map { |value| sanitize_csv_cell(value) }
         end
       end
       @out.puts "Wrote #{results.size} row(s) to #{path}"
+    end
+
+    def sanitize_csv_cell(value)
+      value.is_a?(String) && value.start_with?("=", "+", "-", "@", "\t", "\r") ? "'#{value}" : value
     end
 
     def truncate(text, width)

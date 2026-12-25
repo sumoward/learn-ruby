@@ -60,3 +60,23 @@ hunter on Day 5 (2026-12-21).
   the gemspec is the packaging contract and deserves the same care as
   the code.
 - **Encoding is locale-dependent.** On a US-ASCII locale box, reading back the UTF-8 CSV export raised `ArgumentError: invalid byte sequence in US-ASCII` in specs. Fix: explicit `encoding: "UTF-8"` on both write (`CSV.open`) and read — never rely on `Encoding.default_external`.
+
+## Review pass lessons
+
+- **Test domain boundaries directly.** The sample data didn't exercise negative
+  or non-finite prices or non-positive page counts. Constructor specs now
+  exercise those boundaries without depending on the parser.
+- **CSV quoting is not spreadsheet safety.** The CLI specs inspect the
+  exported values: formula-prefixed text gets a leading apostrophe, while
+  numeric cells are left alone.
+- **Test successful early exits.** `--help` had shared the usage-error path
+  and returned `2`. Help and version now return `0`; invalid options still
+  return `2`.
+- **Build the package, not just the code.** The gem build exposed a missing
+  executable bit on the `exe/` entry point even though the specs passed.
+- **Check where CI lives.** A YAML sample under `docs/` never runs. The
+  workflow now lives under `.github/workflows/` and runs the suite, demo,
+  and gem build on the supported Ruby matrix.
+- **Check what Bundler can load on every supported Ruby.** Ruby 3.4
+  no longer treats `csv` as a default gem. Declare it and load only the
+  version constant when Bundler evaluates the gemspec.

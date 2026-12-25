@@ -10,7 +10,9 @@ Classics, mini/pocket selections, excerpts or abridged editions), ranks
 them by pages-per-euro plus discount, prints a table with reasons, can
 explain every rejection, and exports CSV.
 
-- Run: `bundle install && bundle exec ruby -Ilib exe/book-bargain-hunter --explain examples/listings.csv`
-- Tests: `bundle exec rspec`
-- Pages: [Ideas](Ideas), [AI-Lessons-Learned](AI-Lessons-Learned),
-  [Build-Log](Build-Log)
+1. [Setup and Build](Setup-and-Build) — run the demo, tests, and gem build.
+2. [Topics and Structure](Topics-and-Structure) — follow a listing through the code.
+3. [Learning Notes](Learning-Notes) — work through the Ruby lessons and try an extension.
+4. [AI Lessons Learned](AI-Lessons-Learned) — see what building and reviewing the app caught.
+
+See also the original [Build Log](Build-Log) and [Ideas](Ideas).

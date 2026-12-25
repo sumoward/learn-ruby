@@ -63,6 +63,26 @@ RSpec.describe BookBargainHunter::Hunter do
   it "gives human reasons for a bargain" do
     expect(hunter.reasons(listing(language: "la")).join).to match(/pages\/€.*off RRP.*Latin/m)
   end
+
+  it "rejects non-finite or negative price caps and negative page floors" do
+    [-1, Float::NAN, Float::INFINITY].each do |price|
+      expect { described_class.new(max_price_eur: price) }
+        .to raise_error(ArgumentError, "max_price_eur must be a non-negative finite number")
+    end
+    expect { described_class.new(min_pages: -1) }.to raise_error(ArgumentError, "min_pages must be non-negative")
+    expect(described_class.new(max_price_eur: 0, min_pages: 0).hunt([listing(price_eur: 0)]).size).to eq(1)
+  end
+
+  it "normalizes a supplied limit and rejects negative limits" do
+    expect(hunter.hunt([listing], limit: "1").size).to eq(1)
+    expect(hunter.hunt([listing], limit: 0)).to be_empty
+    expect { hunter.hunt([], limit: -1) }.to raise_error(ArgumentError, "limit must be non-negative")
+  end
+
+  it "parses zero-padded limits and page floors as decimal" do
+    expect(hunter.hunt(Array.new(10) { listing }, limit: "0008").size).to eq(8)
+    expect(described_class.new(min_pages: "0100").min_pages).to eq(100)
+  end
 end
 
 RSpec.describe BookBargainHunter::Listing do
@@ -81,5 +101,39 @@ RSpec.describe BookBargainHunter::Listing do
     unknown = described_class.new(title: "Y", price_eur: 5.0)
     expect(unknown.discount).to eq(0.0)
     expect(unknown.pages_per_euro).to eq(0.0)
+  end
+
+  it "validates changes when copying a listing" do
+    listing = described_class.new(title: "X", price_eur: 1.0)
+    expect { listing.with(price_eur: -1.0) }
+      .to raise_error(ArgumentError, "price_eur must be a non-negative finite number")
+  end
+
+  it "rejects blank titles after stripping" do
+    expect { described_class.new(title: " \t ", price_eur: 0) }.to raise_error(ArgumentError, "title cannot be empty")
+  end
+
+  %i[price_eur rrp_eur].each do |field|
+    it "rejects negative or non-finite #{field}" do
+      [-1, Float::NAN, Float::INFINITY].each do |value|
+        attributes = { title: "X", price_eur: 0 }.merge(field => value)
+        expect { described_class.new(**attributes) }
+          .to raise_error(ArgumentError, "#{field} must be a non-negative finite number")
+      end
+    end
+  end
+
+  it "rejects non-positive page counts but accepts zero prices and unknown pages" do
+    [0, -1].each do |pages|
+      expect { described_class.new(title: "X", price_eur: 0, pages: pages) }
+        .to raise_error(ArgumentError, "pages must be positive")
+    end
+
+    free = described_class.new(title: " X ", price_eur: 0, rrp_eur: 0)
+    expect([free.title, free.price_eur, free.rrp_eur, free.pages]).to eq(["X", 0.0, 0.0, nil])
+  end
+
+  it "parses zero-padded page counts as decimal" do
+    expect(described_class.new(title: "X", price_eur: 1.0, pages: "0100").pages).to eq(100)
   end
 end

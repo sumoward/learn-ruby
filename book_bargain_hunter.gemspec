@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require_relative "lib/book_bargain_hunter"
+require_relative "lib/book_bargain_hunter/version"
 
 Gem::Specification.new do |spec|
   spec.name = "book_bargain_hunter"
@@ -20,7 +20,7 @@ Gem::Specification.new do |spec|
   spec.executables = ["book-bargain-hunter"]
   spec.require_paths = ["lib"]
 
-  # Only needed for saved-HTML listings; CSV/JSON are pure stdlib.
+  spec.add_dependency "csv", "~> 3.2"
   spec.add_dependency "nokogiri", "~> 1.16"
 
   spec.add_development_dependency "rake", "~> 13.0"

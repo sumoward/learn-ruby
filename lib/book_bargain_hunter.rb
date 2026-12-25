@@ -7,10 +7,10 @@
 #
 # Day 5 of the learn-repo sample-app series (learn-ruby).
 module BookBargainHunter
-  VERSION = "0.1.0"
   Error = Class.new(StandardError)
 end
 
+require_relative "book_bargain_hunter/version"
 require_relative "book_bargain_hunter/listing"
 require_relative "book_bargain_hunter/hunter"
 require_relative "book_bargain_hunter/parser"

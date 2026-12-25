@@ -10,16 +10,48 @@ module BookBargainHunter
   Listing = Data.define(:title, :author, :price_eur, :pages, :language, :format, :url, :rrp_eur) do
     def initialize(title:, author: nil, price_eur:, pages: nil, language: "en",
                    format: nil, url: nil, rrp_eur: nil)
+      title = title.to_s.strip
+      raise ArgumentError, "title cannot be empty" if title.empty?
+
+      price_eur = Float(price_eur, exception: false)
+      unless price_eur&.finite? && price_eur >= 0
+        raise ArgumentError, "price_eur must be a non-negative finite number"
+      end
+
+      unless pages.nil? || pages.to_s.empty?
+        pages = if pages.is_a?(String)
+                  Integer(pages, 10, exception: false)
+                else
+                  Integer(pages, exception: false)
+                end
+        raise ArgumentError, "pages must be positive" unless pages&.positive?
+      else
+        pages = nil
+      end
+
+      unless rrp_eur.nil? || rrp_eur.to_s.empty?
+        rrp_eur = Float(rrp_eur, exception: false)
+        unless rrp_eur&.finite? && rrp_eur >= 0
+          raise ArgumentError, "rrp_eur must be a non-negative finite number"
+        end
+      else
+        rrp_eur = nil
+      end
+
       super(
-        title: title.to_s.strip,
+        title: title,
         author: author&.to_s&.strip,
-        price_eur: Float(price_eur),
-        pages: pages.nil? || pages.to_s.empty? ? nil : Integer(pages),
+        price_eur: price_eur,
+        pages: pages,
         language: (language.nil? || language.to_s.empty? ? "en" : language.to_s.strip.downcase),
         format: format&.to_s&.strip,
         url: url&.to_s&.strip,
-        rrp_eur: rrp_eur.nil? || rrp_eur.to_s.empty? ? nil : Float(rrp_eur)
+        rrp_eur: rrp_eur
       )
+    end
+
+    def with(**kwargs)
+      self.class.new(**deconstruct_keys(nil), **kwargs)
     end
 
     # Fraction off RRP, 0.0 when unknown. Safe-navigation + a guard clause
