@@ -30,18 +30,23 @@ whole thing packages as a real gem with an executable.
 
 ## Run it
 
-Requires Ruby ≥ 3.2. CSV/JSON need no gems; HTML listings and the specs
-need Nokogiri/RSpec via Bundler.
+Requires Ruby ≥ 3.2 and Bundler for the full project setup. CSV and JSON
+use Ruby's bundled libraries; HTML parsing uses Nokogiri and the specs
+use RSpec.
 
 ```bash
 bundle install
 bundle exec ruby -Ilib exe/book-bargain-hunter --explain examples/listings.csv
-bundle exec ruby -Ilib exe/book-bargain-hunter --max-price 4 --limit 3 \
+bundle exec ruby -Ilib exe/book-bargain-hunter --max-price 4 --min-pages 100 --limit 3 \
   examples/listings.csv examples/listings.json examples/listings.html
 bundle exec ruby -Ilib exe/book-bargain-hunter --csv bargains.csv examples/listings.csv
+bundle exec ruby -Ilib exe/book-bargain-hunter --version
 bundle exec rspec        # the test suite
-rake demo                # all three example files, with explanations
+bundle exec rake demo    # all three example files, with explanations
 ```
+
+`--min-pages` sets the minimum for listings with a known page count (default 80).
+`--help` lists available options; `--version` prints the gem version.
 
 Without Bundler, CSV/JSON still work with plain Ruby:
 `ruby -Ilib exe/book-bargain-hunter examples/listings.csv`.
@@ -74,6 +79,22 @@ Rejected (6):
 
 Full captured output: [`examples/demo-output.txt`](examples/demo-output.txt).
 
+## Lessons
+
+Start at the top or pick a topic. Each lesson points to the code and has
+quick exercises you can run from the repository root.
+
+| Lesson | Practise |
+| --- | --- |
+| [01 · Values and `Data.define`](lessons/01-values-and-data-define.md) | Build a value object and check what the constructor accepts. |
+| [02 · Blocks and `Enumerable`](lessons/02-blocks-and-enumerable.md) | Follow the ranking pipeline and test its tie-breaker. |
+| [03 · Strings, regexes, and encoding](lessons/03-strings-regex-and-encoding.md) | Compare valid prices with misleading text. |
+| [04 · Pattern matching and modules](lessons/04-pattern-matching-and-modules.md) | See how the parser chooses a format. |
+| [05 · CSV, JSON, and `OptionParser`](lessons/05-stdlib-csv-json-optparse.md) | Check exit codes and inspect a safe CSV export. |
+| [06 · HTML with Nokogiri](lessons/06-html-parsing-with-nokogiri.md) | Change an HTML fixture and see how missing nodes are handled. |
+| [07 · RSpec and table-driven tests](lessons/07-rspec-and-table-driven-tests.md) | Extend an existing spec table and test a boundary. |
+| [08 · Gems, Bundler, and Rake](lessons/08-gems-bundler-and-rake.md) | Inspect what the gem packages and what CI runs. |
+
 ## Ruby features on show
 
 - **`Data.define`** value objects (`Listing`, `Result`, `Rejection`) —
@@ -104,17 +125,16 @@ lib/book_bargain_hunter/cli.rb      OptionParser CLI, table, CSV export
 exe/book-bargain-hunter             executable
 spec/                               RSpec suite
 examples/                           listings.csv / .json / .html + demo output
-wiki/                               wiki page sources (Home, Ideas, ...)
-docs/github-actions-ci.yml          CI workflow (staged; see file header)
+lessons/                            eight hands-on Ruby lessons
+wiki/                               GitHub wiki source pages
+.github/workflows/ci.yml           CI workflow (tests, demo, gem build)
 ```
 
 ## Documentation
 
-- Wiki: https://github.com/sumoward/learn-ruby/wiki
-- AI lessons learned: https://github.com/sumoward/learn-ruby/wiki/AI-Lessons-Learned
-
-Seed pages for the wiki are kept in [`wiki/`](wiki/) in this repository
-until they are published to the GitHub wiki.
+The [GitHub wiki](https://github.com/sumoward/learn-ruby/wiki) does not yet
+have its first page. Until it is initialized, use the checked-in
+[wiki pages](wiki/) or jump straight to [AI lessons learned](wiki/AI-Lessons-Learned.md).
 
 ## Contributing
 

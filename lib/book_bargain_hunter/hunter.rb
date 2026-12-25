@@ -38,6 +38,10 @@ module BookBargainHunter
     def initialize(max_price_eur: 5.0, min_pages: MIN_PAGES)
       @max_price_eur = Float(max_price_eur)
       @min_pages = Integer(min_pages)
+      unless @max_price_eur.finite? && @max_price_eur >= 0
+        raise ArgumentError, "max_price_eur must be a non-negative finite number"
+      end
+      raise ArgumentError, "min_pages must be non-negative" if @min_pages.negative?
     end
 
     # Why a listing is out, or nil if it is in. Returning the reason (not
@@ -80,6 +84,11 @@ module BookBargainHunter
     # Enumerable is the whole API here: partition, map, sort_by, first.
     # No index variables, no accumulator boilerplate.
     def hunt(listings, limit: nil)
+      unless limit.nil?
+        limit = Integer(limit)
+        raise ArgumentError, "limit must be non-negative" if limit.negative?
+      end
+
       kept, = listings.partition { |listing| bargain?(listing) }
       ranked = kept
                .map { |listing| Result.new(listing: listing, score: score(listing), reasons: reasons(listing)) }

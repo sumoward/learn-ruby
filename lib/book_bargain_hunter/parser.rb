@@ -31,15 +31,23 @@ module BookBargainHunter
     end
 
     def parse_csv(content)
-      CSV.parse(content, headers: true, header_converters: ->(h) { h.strip.downcase.to_sym },
+      CSV.parse(content, headers: true, header_converters: ->(h) { h.to_s.strip.downcase.to_sym },
                          converters: nil)
          .filter_map { |row| build(row.to_h) }
+    rescue CSV::MalformedCSVError => e
+      raise Error, "invalid CSV: #{e.message}"
     end
 
     def parse_json(content)
       data = JSON.parse(content, symbolize_names: true)
-      rows = data.is_a?(Array) ? data : data.fetch(:listings, [])
-      rows.filter_map { |row| build(row.transform_keys { |k| k.to_s.downcase.to_sym }) }
+      rows = data.is_a?(Hash) ? data[:listings] : data
+      raise Error, "expected JSON array or object with listings" unless rows.is_a?(Array)
+
+      rows.filter_map do |row|
+        build(row.transform_keys { |k| k.to_s.downcase.to_sym }) if row.is_a?(Hash)
+      end
+    rescue JSON::ParserError => e
+      raise Error, "invalid JSON: #{e.message}"
     end
 
     # Saved-page format this understands (see examples/listings.html):
@@ -93,12 +101,30 @@ module BookBargainHunter
     # "€4.50" / "EUR 4,50" / "4.5" -> 4.5 ; junk -> nil.
     # Regex + gsub chains are where Ruby's text handling earns its keep.
     def money(value)
-      return value.to_f if value.is_a?(Numeric)
-      return nil if value.nil?
+      if value.is_a?(Numeric)
+        return nil unless value.real? && value.finite? && value >= 0
 
-      cleaned = value.to_s.gsub(/[€£$]|EUR|GBP/i, "").strip.tr(",", ".")
-      match = cleaned.match(/\d+(?:\.\d+)?/)
-      match && Float(match[0])
+        amount = value.to_f
+      else
+        cleaned = value.to_s.gsub(/[€£$]|EUR|GBP/i, "").strip
+        return nil if cleaned.start_with?("-")
+
+        if cleaned.include?(",") && cleaned.include?(".")
+          cleaned = if cleaned.rindex(",") < cleaned.rindex(".")
+                      cleaned.delete(",")
+                    else
+                      cleaned.delete(".").tr(",", ".")
+                    end
+        elsif cleaned.match?(/\A[1-9]\d{0,2}(?:,\d{3})+\z/)
+          cleaned = cleaned.delete(",")
+        else
+          cleaned = cleaned.tr(",", ".")
+        end
+        return nil unless cleaned.match?(/\A\d+(?:\.\d+)?\z/)
+
+        amount = Float(cleaned)
+      end
+      amount if amount.finite?
     end
 
     def text(node, selector)
