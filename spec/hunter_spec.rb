@@ -78,6 +78,11 @@ RSpec.describe BookBargainHunter::Hunter do
     expect(hunter.hunt([listing], limit: 0)).to be_empty
     expect { hunter.hunt([], limit: -1) }.to raise_error(ArgumentError, "limit must be non-negative")
   end
+
+  it "parses zero-padded limits and page floors as decimal" do
+    expect(hunter.hunt(Array.new(10) { listing }, limit: "0008").size).to eq(8)
+    expect(described_class.new(min_pages: "0100").min_pages).to eq(100)
+  end
 end
 
 RSpec.describe BookBargainHunter::Listing do
@@ -126,5 +131,9 @@ RSpec.describe BookBargainHunter::Listing do
 
     free = described_class.new(title: " X ", price_eur: 0, rrp_eur: 0)
     expect([free.title, free.price_eur, free.rrp_eur, free.pages]).to eq(["X", 0.0, 0.0, nil])
+  end
+
+  it "parses zero-padded page counts as decimal" do
+    expect(described_class.new(title: "X", price_eur: 1.0, pages: "0100").pages).to eq(100)
   end
 end

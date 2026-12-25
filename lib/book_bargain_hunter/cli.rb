@@ -46,10 +46,10 @@ module BookBargainHunter
       OptionParser.new do |opts|
         opts.banner = "Book bargain hunter -- full-length classics under a price cap"
         opts.on("--max-price EUR", Float, "price cap (default 5.00)") { |v| @options[:max_price] = v }
-        opts.on("--min-pages N", Integer, "minimum pages (default #{Hunter::MIN_PAGES})") do |v|
+        opts.on("--min-pages N", OptionParser::DecimalInteger, "minimum pages (default #{Hunter::MIN_PAGES})") do |v|
           @options[:min_pages] = v
         end
-        opts.on("--limit N", Integer, "show only the top N") { |v| @options[:limit] = v }
+        opts.on("--limit N", OptionParser::DecimalInteger, "show only the top N") { |v| @options[:limit] = v }
         opts.on("--csv PATH", "also export ranked bargains to CSV") { |v| @options[:csv] = v }
         opts.on("--explain", "list rejected listings and why") { @options[:explain] = true }
         opts.on("-h", "--help", "show this help") { @out.puts opts; return :done }

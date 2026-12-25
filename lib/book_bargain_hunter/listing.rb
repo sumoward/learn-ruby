@@ -19,7 +19,11 @@ module BookBargainHunter
       end
 
       unless pages.nil? || pages.to_s.empty?
-        pages = Integer(pages, exception: false)
+        pages = if pages.is_a?(String)
+                  Integer(pages, 10, exception: false)
+                else
+                  Integer(pages, exception: false)
+                end
         raise ArgumentError, "pages must be positive" unless pages&.positive?
       else
         pages = nil

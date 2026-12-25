@@ -85,6 +85,23 @@ RSpec.describe BookBargainHunter::CLI do
     expect(out.string).to start_with("No bargains found.")
   end
 
+  { "0100" => 1, "0080" => 2 }.each do |min_pages, expected_count|
+    it "treats --min-pages #{min_pages} as a decimal page count" do
+      Dir.mktmpdir do |dir|
+        input = File.join(dir, "listings.csv")
+        File.write(input, "title,price,pages\nA Novel,3,100\nAnother Novel,3,80\nShort Novel,3,79\n")
+
+        expect(run_cli("--min-pages", min_pages, input)).to eq(0)
+        expect(out.string).to include("#{expected_count} bargain(s)")
+      end
+    end
+  end
+
+  it "treats --limit 0008 as a decimal limit" do
+    expect(run_cli("--limit", "0008", example)).to eq(0)
+    expect(out.string).to include("6 bargain(s)")
+  end
+
   it "neutralizes formula prefixes in exported text cells" do
     Dir.mktmpdir do |dir|
       input = File.join(dir, "listings.csv")

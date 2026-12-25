@@ -3,7 +3,7 @@
 **Read:** [`cli.rb`](../lib/book_bargain_hunter/cli.rb) and [`parser.rb`](../lib/book_bargain_hunter/parser.rb).
 
 ```ruby
-opts.on("--min-pages N", Integer, "minimum pages (default #{Hunter::MIN_PAGES})") do |v|
+opts.on("--min-pages N", OptionParser::DecimalInteger, "minimum pages (default #{Hunter::MIN_PAGES})") do |v|
   @options[:min_pages] = v
 end
 ```
@@ -15,7 +15,8 @@ end
 ```
 
 **Takeaways:** `OptionParser` runs each option's block and converts its value
-to the requested type. The CLI returns `0` on success (including help and
+to the requested type. `DecimalInteger` reads `0100` as 100, not octal.
+The CLI returns `0` on success (including help and
 version), `2` for option or usage errors, and `1` for file or parser errors.
 `CSV.parse` uses a header-conversion block; `JSON.parse` can return symbol
 keys, but the program still needs to check the structure. CSV quoting alone
