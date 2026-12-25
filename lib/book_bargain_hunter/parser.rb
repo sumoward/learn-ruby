@@ -108,6 +108,9 @@ module BookBargainHunter
         cleaned = value.to_s.gsub(/[€£$]|EUR|GBP/i, "").strip
         return nil if cleaned.start_with?("-")
 
+        cleaned = cleaned.delete_prefix("+").strip
+        return nil if cleaned.start_with?("+", "-")
+
         if cleaned.include?(",") && cleaned.include?(".")
           cleaned = if cleaned.rindex(",") < cleaned.rindex(".")
                       cleaned.delete(",")
@@ -119,7 +122,7 @@ module BookBargainHunter
         else
           cleaned = cleaned.tr(",", ".")
         end
-        return nil unless cleaned.match?(/\A\+?\d+(?:\.\d+)?\z/)
+        return nil unless cleaned.match?(/\A\d+(?:\.\d+)?\z/)
 
         amount = Float(cleaned)
       end

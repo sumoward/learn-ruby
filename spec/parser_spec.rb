@@ -49,6 +49,16 @@ RSpec.describe BookBargainHunter::Parser do
     expect(described_class.money("-4.50")).to be_nil
   end
 
+  it "normalises comma-grouped prices with a leading plus" do
+    expect(described_class.money("€+1,200")).to eq(1200.0)
+    expect(described_class.money("+1,200,000")).to eq(1_200_000.0)
+  end
+
+  it "rejects amounts with multiple signs" do
+    expect(described_class.money("++4.50")).to be_nil
+    expect(described_class.money("+-4.50")).to be_nil
+  end
+
   it "rejects negative and non-finite amounts" do
     ["-€4.50", "EUR -4,50", -1, Float::NAN, Float::INFINITY].each do |value|
       expect(described_class.money(value)).to be_nil

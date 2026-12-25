@@ -5,20 +5,23 @@
 ```ruby
 cleaned = value.to_s.gsub(/[€£$]|EUR|GBP/i, "").strip
 return nil if cleaned.start_with?("-")
+
+cleaned = cleaned.delete_prefix("+").strip
+return nil if cleaned.start_with?("+", "-")
 ```
 
 ```ruby
-return nil unless cleaned.match?(/\A\+?\d+(?:\.\d+)?\z/)
+return nil unless cleaned.match?(/\A\d+(?:\.\d+)?\z/)
 
 amount = Float(cleaned)
 ```
 
 **Takeaways:** `gsub` removes all matches, including currency codes matched
-case-insensitively with `/i`. `strip` removes surrounding whitespace;
+case-insensitively with `/i`. `strip` removes surrounding whitespace; one
+leading plus sign is removed before examining separators.
 `tr(",", ".")` replaces individual characters. With both separators present, the
 rightmost is treated as the decimal marker. `\A` and `\z` anchor the whole string
-so unrelated text can't pass just because it contains a digit; `\+?` allows
-one optional leading plus sign. The parser
+so unrelated text can't pass just because it contains a digit. The parser
 and CSV writer specify UTF-8 so euro symbols and accents don't depend on
 the terminal's default encoding. Removing a currency marker does **not**
 convert that currency to euros.
